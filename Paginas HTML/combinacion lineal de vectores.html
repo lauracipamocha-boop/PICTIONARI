@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorador de Combinaciones Lineales</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+       
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --success: #4cc9f0;
+            --warning: #ffba08;
+            --danger: #f72585;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+       
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+       
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+       
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 20px;
+        }
+       
+        h1 {
+            color: var(--primary);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+       
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 20px;
+        }
+       
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+       
+        .card:hover {
+            transform: translateY(-5px);
+        }
+       
+        .card-title {
+            color: var(--secondary);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+       
+        .card-title i {
+            color: var(--accent);
+        }
+       
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+       
+        .col {
+            flex: 1;
+            min-width: 300px;
+        }
+       
+        .vectors-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+       
+        .vector-input {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+       
+        .vector-label {
+            font-weight: 600;
+            color: var(--primary);
+            min-width: 120px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+       
+        .vector-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+       
+        input[type="number"] {
+            width: 80px;
+            padding: 12px 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+       
+        input[type="number"]:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+       
+        .slider-container {
+            flex-grow: 1;
+            min-width: 150px;
+        }
+       
+        .slider {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #e1e5ee;
+            border-radius: 5px;
+            outline: none;
+        }
+       
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+       
+        .coefficient-display {
+            font-weight: bold;
+            color: var(--secondary);
+            min-width: 40px;
+            text-align: center;
+        }
+       
+        .result-section {
+            background-color: #f0f7ff;
+            border-left: 5px solid var(--primary);
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 0 10px 10px 0;
+        }
+       
+        .result-equation {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+       
+        .result-vector {
+            font-size: 1.2rem;
+            color: var(--dark);
+            text-align: center;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+        }
+       
+        .visualization-container {
+            height: 400px;
+            width: 100%;
+            position: relative;
+        }
+       
+        #vectorCanvas {
+            background-color: white;
+            border-radius: 10px;
+            width: 100%;
+            height: 100%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+       
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+       
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+       
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+       
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+       
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--dark);
+        }
+       
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+       
+        .btn-accent {
+            background-color: var(--accent);
+            color: white;
+        }
+       
+        .btn-accent:hover {
+            background-color: #e11575;
+        }
+       
+        .explanation {
+            line-height: 1.8;
+            color: var(--dark);
+        }
+       
+        .highlight {
+            color: var(--primary);
+            font-weight: 600;
+        }
+       
+        .example {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+       
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+       
+        @media (max-width: 768px) {
+            .row {
+                flex-direction: column;
+            }
+           
+            h1 {
+                font-size: 2.2rem;
+            }
+           
+            .vector-input {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+           
+            .vector-label {
+                margin-bottom: 5px;
+            }
+           
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-vector-square"></i> Combinaciones Lineales</h1>
+            <p class="subtitle">Explora visualmente cómo los vectores se combinan mediante escalares para formar nuevos vectores. Ajusta los coeficientes y observa el resultado en tiempo real.</p>
+        </header>
+       
+        <div class="row">
+            <div class="col">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-sliders-h"></i> Control de Vectores</h2>
+                   
+                    <div class="vectors-controls">
+                        <div class="vector-input">
+                            <div class="vector-label">
+                                <i class="fas fa-arrow-up" style="color: #ff6b6b;"></i> Vector v₁
+                            </div>
+                            <div class="vector-input-group">
+                                <input type="number" id="v1x" value="3" min="-10" max="10" step="0.5">
+                                <span>,</span>
+                                <input type="number" id="v1y" value="1" min="-10" max="10" step="0.5">
+                            </div>
+                        </div>
+                       
+                        <div class="vector-input">
+                            <div class="vector-label">
+                                <i class="fas fa-arrow-up" style="color: #4ecdc4;"></i> Vector v₂
+                            </div>
+                            <div class="vector-input-group">
+                                <input type="number" id="v2x" value="1" min="-10" max="10" step="0.5">
+                                <span>,</span>
+                                <input type="number" id="v2y" value="2" min="-10" max="10" step="0.5">
+                            </div>
+                        </div>
+                       
+                        <div class="vector-input">
+                            <div class="vector-label">
+                                <i class="fas fa-weight-hanging" style="color: #ff9f1c;"></i> Coeficiente a
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="-3" max="3" step="0.1" value="1.5" class="slider" id="coeffA">
+                            </div>
+                            <div class="coefficient-display" id="coeffAValue">1.5</div>
+                        </div>
+                       
+                        <div class="vector-input">
+                            <div class="vector-label">
+                                <i class="fas fa-weight-hanging" style="color: #9d4edd;"></i> Coeficiente b
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="-3" max="3" step="0.1" value="0.5" class="slider" id="coeffB">
+                            </div>
+                            <div class="coefficient-display" id="coeffBValue">0.5</div>
+                        </div>
+                       
+                        <div class="controls">
+                            <button class="btn-primary" id="randomVectors">
+                                <i class="fas fa-random"></i> Vectores Aleatorios
+                            </button>
+                            <button class="btn-secondary" id="resetBtn">
+                                <i class="fas fa-redo"></i> Reiniciar
+                            </button>
+                            <button class="btn-accent" id="exampleBtn">
+                                <i class="fas fa-lightbulb"></i> Ejemplo
+                            </button>
+                        </div>
+                    </div>
+                   
+                    <div class="result-section">
+                        <div class="result-equation" id="equation">
+                            w = 1.5·(3,1) + 0.5·(1,2)
+                        </div>
+                        <div class="result-vector" id="resultVector">
+                            Vector resultante: w = (5.0, 2.5)
+                        </div>
+                    </div>
+                </div>
+               
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-lightbulb"></i> ¿Qué es una combinación lineal?</h2>
+                    <div class="explanation">
+                        <p>Una <span class="highlight">combinación lineal</span> de vectores es una expresión matemática en la que multiplicamos cada vector por un <span class="highlight">escalar</span> (número real) y sumamos los resultados.</p>
+                       
+                        <div class="example">
+                            <p>Dados dos vectores <strong>v₁</strong> y <strong>v₂</strong>, y dos escalares <strong>a</strong> y <strong>b</strong>, la combinación lineal es:</p>
+                            <p style="text-align: center; font-size: 1.2rem; margin: 10px 0;"><strong>w = a·v₁ + b·v₂</strong></p>
+                            <p>El vector resultante <strong>w</strong> es una combinación lineal de v₁ y v₂.</p>
+                        </div>
+                       
+                        <p>En esta visualización, puedes:</p>
+                        <ul style="padding-left: 20px; margin-top: 10px;">
+                            <li>Ajustar los componentes de los vectores v₁ y v₂</li>
+                            <li>Modificar los coeficientes a y b con los deslizadores</li>
+                            <li>Observar en tiempo real cómo cambia el vector resultante</li>
+                            <li>Ver la representación gráfica de todos los vectores</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+           
+            <div class="col">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-chart-line"></i> Visualización Gráfica</h2>
+                    <div class="visualization-container">
+                        <canvas id="vectorCanvas" width="600" height="400"></canvas>
+                    </div>
+                    <div class="controls" style="justify-content: flex-start;">
+                        <button class="btn-secondary" id="toggleGrid">
+                            <i class="fas fa-th"></i> Alternar Cuadrícula
+                        </button>
+                    </div>
+                </div>
+               
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-cogs"></i> Propiedades de las Combinaciones Lineales</h2>
+                    <div class="explanation">
+                        <p><strong>Espacio generado:</strong> El conjunto de todas las combinaciones lineales de un conjunto de vectores se llama <span class="highlight">espacio generado</span> o <span class="highlight">span</span>.</p>
+                       
+                        <p><strong>Independencia lineal:</strong> Dos vectores son linealmente independientes si ninguno puede escribirse como combinación lineal del otro. En la visualización, esto ocurre cuando los vectores no están alineados.</p>
+                       
+                        <p><strong>Base:</strong> Un conjunto de vectores linealmente independientes que generan todo el espacio forma una <span class="highlight">base</span> para ese espacio.</p>
+                       
+                        <p>Prueba diferentes valores para observar estas propiedades:</p>
+                        <ul style="padding-left: 20px; margin-top: 10px;">
+                            <li>Si a=1 y b=0, obtienes exactamente v₁</li>
+                            <li>Si a=0 y b=1, obtienes exactamente v₂</li>
+                            <li>Si a=0 y b=0, obtienes el vector cero (0,0)</li>
+                            <li>Si los vectores están alineados, solo puedes generar vectores en esa dirección</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+        <footer>
+            <p>Explorador de Combinaciones Lineales • Herramienta educativa para visualizar álgebra lineal</p>
+            <p>Puedes modificar todos los valores y ver los resultados en tiempo real</p>
+        </footer>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const canvas = document.getElementById('vectorCanvas');
+        const ctx = canvas.getContext('2d');
+        const v1xInput = document.getElementById('v1x');
+        const v1yInput = document.getElementById('v1y');
+        const v2xInput = document.getElementById('v2x');
+        const v2yInput = document.getElementById('v2y');
+        const coeffASlider = document.getElementById('coeffA');
+        const coeffBSlider = document.getElementById('coeffB');
+        const coeffAValue = document.getElementById('coeffAValue');
+        const coeffBValue = document.getElementById('coeffBValue');
+        const equationElement = document.getElementById('equation');
+        const resultVectorElement = document.getElementById('resultVector');
+        const randomVectorsBtn = document.getElementById('randomVectors');
+        const resetBtn = document.getElementById('resetBtn');
+        const exampleBtn = document.getElementById('exampleBtn');
+        const toggleGridBtn = document.getElementById('toggleGrid');
+       
+        // Variables de estado
+        let showGrid = true;
+        let v1 = {x: 3, y: 1};
+        let v2 = {x: 1, y: 2};
+        let a = 1.5;
+        let b = 0.5;
+        let result = {x: 0, y: 0};
+       
+        // Configuración del canvas
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const origin = {x: canvasWidth / 2, y: canvasHeight / 2};
+        const scale = 30; // píxeles por unidad
+       
+        // Inicialización
+        function init() {
+            // Configurar eventos
+            v1xInput.addEventListener('input', updateVectors);
+            v1yInput.addEventListener('input', updateVectors);
+            v2xInput.addEventListener('input', updateVectors);
+            v2yInput.addEventListener('input', updateVectors);
+            coeffASlider.addEventListener('input', updateCoefficients);
+            coeffBSlider.addEventListener('input', updateCoefficients);
+            randomVectorsBtn.addEventListener('click', generateRandomVectors);
+            resetBtn.addEventListener('click', resetToDefault);
+            exampleBtn.addEventListener('click', loadExample);
+            toggleGridBtn.addEventListener('click', toggleGrid);
+           
+            // Calcular resultado inicial
+            calculateResult();
+            updateEquation();
+            drawVectors();
+           
+            // Ajustar tamaño del canvas en dispositivos móviles
+            adjustCanvasSize();
+            window.addEventListener('resize', adjustCanvasSize);
+        }
+       
+        // Ajustar tamaño del canvas para dispositivos móviles
+        function adjustCanvasSize() {
+            const container = document.querySelector('.visualization-container');
+            const containerWidth = container.clientWidth;
+           
+            if (containerWidth < canvas.width) {
+                canvas.width = containerWidth;
+                canvas.style.width = containerWidth + 'px';
+                origin.x = canvas.width / 2;
+                drawVectors();
+            }
+        }
+       
+        // Actualizar vectores desde los inputs
+        function updateVectors() {
+            v1.x = parseFloat(v1xInput.value);
+            v1.y = parseFloat(v1yInput.value);
+            v2.x = parseFloat(v2xInput.value);
+            v2.y = parseFloat(v2yInput.value);
+           
+            calculateResult();
+            updateEquation();
+            drawVectors();
+        }
+       
+        // Actualizar coeficientes desde los sliders
+        function updateCoefficients() {
+            a = parseFloat(coeffASlider.value);
+            b = parseFloat(coeffBSlider.value);
+           
+            coeffAValue.textContent = a.toFixed(1);
+            coeffBValue.textContent = b.toFixed(1);
+           
+            calculateResult();
+            updateEquation();
+            drawVectors();
+        }
+       
+        // Calcular el vector resultante
+        function calculateResult() {
+            result.x = a * v1.x + b * v2.x;
+            result.y = a * v1.y + b * v2.y;
+        }
+       
+        // Actualizar la ecuación mostrada
+        function updateEquation() {
+            equationElement.innerHTML = `w = ${a.toFixed(1)}·(${v1.x},${v1.y}) + ${b.toFixed(1)}·(${v2.x},${v2.y})`;
+            resultVectorElement.textContent = `Vector resultante: w = (${result.x.toFixed(2)}, ${result.y.toFixed(2)})`;
+        }
+       
+        // Dibujar la visualización
+        function drawVectors() {
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+           
+            // Dibujar cuadrícula
+            if (showGrid) {
+                drawGrid();
+            }
+           
+            // Dibujar ejes
+            drawAxes();
+           
+            // Dibujar vectores
+            drawVector(v1, '#ff6b6b', `v₁ (${v1.x},${v1.y})`, 1);
+            drawVector(v2, '#4ecdc4', `v₂ (${v2.x},${v2.y})`, 2);
+           
+            // Dibujar vectores escalados
+            if (a !== 0) {
+                drawVector({x: a * v1.x, y: a * v1.y}, '#ff9f1c', `a·v₁ (${a.toFixed(1)}·v₁)`, 1.5, 0.7);
+            }
+           
+            if (b !== 0) {
+                drawVector({x: b * v2.x, y: b * v2.y}, '#9d4edd', `b·v₂ (${b.toFixed(1)}·v₂)`, 1.5, 0.7);
+            }
+           
+            // Dibujar vector resultante
+            drawVector(result, '#4361ee', `w (${result.x.toFixed(2)},${result.y.toFixed(2)})`, 2, 1);
+           
+            // Dibujar paralelogramo si ambos coeficientes son positivos
+            if (a > 0 && b > 0) {
+                drawParallelogram();
+            }
+        }
+       
+        // Dibujar cuadrícula
+        function drawGrid() {
+            ctx.strokeStyle = '#e1e5ee';
+            ctx.lineWidth = 0.5;
+           
+            // Líneas verticales
+            for (let x = origin.x % scale; x < canvas.width; x += scale) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+           
+            // Líneas horizontales
+            for (let y = origin.y % scale; y < canvas.height; y += scale) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+       
+        // Dibujar ejes coordenados
+        function drawAxes() {
+            ctx.strokeStyle = '#6c757d';
+            ctx.lineWidth = 1.5;
+           
+            // Eje X
+            ctx.beginPath();
+            ctx.moveTo(0, origin.y);
+            ctx.lineTo(canvas.width, origin.y);
+            ctx.stroke();
+           
+            // Eje Y
+            ctx.beginPath();
+            ctx.moveTo(origin.x, 0);
+            ctx.lineTo(origin.x, canvas.height);
+            ctx.stroke();
+           
+            // Flechas
+            // Flecha eje X
+            ctx.beginPath();
+            ctx.moveTo(canvas.width - 10, origin.y - 5);
+            ctx.lineTo(canvas.width, origin.y);
+            ctx.lineTo(canvas.width - 10, origin.y + 5);
+            ctx.fillStyle = '#6c757d';
+            ctx.fill();
+           
+            // Flecha eje Y
+            ctx.beginPath();
+            ctx.moveTo(origin.x - 5, 10);
+            ctx.lineTo(origin.x, 0);
+            ctx.lineTo(origin.x + 5, 10);
+            ctx.fill();
+           
+            // Etiquetas
+            ctx.font = '14px Arial';
+            ctx.fillStyle = '#6c757d';
+            ctx.fillText('x', canvas.width - 15, origin.y - 10);
+            ctx.fillText('y', origin.x + 10, 15);
+           
+            // Marcas en los ejes
+            ctx.fillStyle = '#6c757d';
+            ctx.font = '12px Arial';
+           
+            // Marcas eje X
+            for (let i = 1; i <= Math.floor(canvas.width / 2 / scale); i++) {
+                // Positivas
+                ctx.beginPath();
+                ctx.moveTo(origin.x + i * scale, origin.y - 3);
+                ctx.lineTo(origin.x + i * scale, origin.y + 3);
+                ctx.stroke();
+                ctx.fillText(i.toString(), origin.x + i * scale - 3, origin.y + 15);
+               
+                // Negativas
+                ctx.beginPath();
+                ctx.moveTo(origin.x - i * scale, origin.y - 3);
+                ctx.lineTo(origin.x - i * scale, origin.y + 3);
+                ctx.stroke();
+                ctx.fillText('-' + i.toString(), origin.x - i * scale - 5, origin.y + 15);
+            }
+           
+            // Marcas eje Y
+            for (let i = 1; i <= Math.floor(canvas.height / 2 / scale); i++) {
+                // Positivas
+                ctx.beginPath();
+                ctx.moveTo(origin.x - 3, origin.y - i * scale);
+                ctx.lineTo(origin.x + 3, origin.y - i * scale);
+                ctx.stroke();
+                ctx.fillText(i.toString(), origin.x + 8, origin.y - i * scale + 3);
+               
+                // Negativas
+                ctx.beginPath();
+                ctx.moveTo(origin.x - 3, origin.y + i * scale);
+                ctx.lineTo(origin.x + 3, origin.y + i * scale);
+                ctx.stroke();
+                ctx.fillText('-' + i.toString(), origin.x + 8, origin.y + i * scale + 3);
+            }
+        }
+       
+        // Dibujar un vector
+        function drawVector(vector, color, label, lineWidth = 2, opacity = 1) {
+            const endX = origin.x + vector.x * scale;
+            const endY = origin.y - vector.y * scale;
+           
+            // Línea del vector
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.globalAlpha = opacity;
+           
+            ctx.beginPath();
+            ctx.moveTo(origin.x, origin.y);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+           
+            // Flecha
+            const angle = Math.atan2(vector.y, vector.x);
+            const arrowLength = 10;
+           
+            ctx.beginPath();
+            ctx.moveTo(endX, endY);
+            ctx.lineTo(
+                endX - arrowLength * Math.cos(angle - Math.PI / 6),
+                endY + arrowLength * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.moveTo(endX, endY);
+            ctx.lineTo(
+                endX - arrowLength * Math.cos(angle + Math.PI / 6),
+                endY + arrowLength * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.stroke();
+           
+            // Etiqueta
+            ctx.globalAlpha = 1;
+            ctx.font = 'bold 14px Arial';
+            ctx.fillStyle = color;
+            const labelX = endX + 10 * Math.cos(angle);
+            const labelY = endY - 10 * Math.sin(angle);
+            ctx.fillText(label, labelX, labelY);
+        }
+       
+        // Dibujar paralelogramo para visualizar la suma
+        function drawParallelogram() {
+            ctx.strokeStyle = 'rgba(67, 97, 238, 0.3)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+           
+            const av1 = {x: a * v1.x, y: a * v1.y};
+            const bv2 = {x: b * v2.x, y: b * v2.y};
+           
+            ctx.beginPath();
+            ctx.moveTo(origin.x, origin.y);
+            ctx.lineTo(origin.x + av1.x * scale, origin.y - av1.y * scale);
+            ctx.lineTo(origin.x + result.x * scale, origin.y - result.y * scale);
+            ctx.lineTo(origin.x + bv2.x * scale, origin.y - bv2.y * scale);
+            ctx.closePath();
+            ctx.stroke();
+           
+            ctx.setLineDash([]);
+        }
+       
+        // Generar vectores aleatorios
+        function generateRandomVectors() {
+            v1.x = Math.round((Math.random() * 8 - 4) * 2) / 2;
+            v1.y = Math.round((Math.random() * 8 - 4) * 2) / 2;
+            v2.x = Math.round((Math.random() * 8 - 4) * 2) / 2;
+            v2.y = Math.round((Math.random() * 8 - 4) * 2) / 2;
+           
+            // Asegurar que los vectores no sean cero
+            if (v1.x === 0 && v1.y === 0) v1.x = 1;
+            if (v2.x === 0 && v2.y === 0) v2.x = 2;
+           
+            v1xInput.value = v1.x;
+            v1yInput.value = v1.y;
+            v2xInput.value = v2.x;
+            v2yInput.value = v2.y;
+           
+            calculateResult();
+            updateEquation();
+            drawVectors();
+        }
+       
+        // Restablecer valores por defecto
+        function resetToDefault() {
+            v1.x = 3;
+            v1.y = 1;
+            v2.x = 1;
+            v2.y = 2;
+            a = 1.5;
+            b = 0.5;
+           
+            v1xInput.value = v1.x;
+            v1yInput.value = v1.y;
+            v2xInput.value = v2.x;
+            v2yInput.value = v2.y;
+            coeffASlider.value = a;
+            coeffBSlider.value = b;
+            coeffAValue.textContent = a.toFixed(1);
+            coeffBValue.textContent = b.toFixed(1);
+           
+            calculateResult();
+            updateEquation();
+            drawVectors();
+        }
+       
+        // Cargar un ejemplo interesante
+        function loadExample() {
+            // Ejemplo: vectores base y combinación para obtener un vector específico
+            v1.x = 2;
+            v1.y = 0;
+            v2.x = 0;
+            v2.y = 2;
+            a = 1.5;
+            b = 2;
+           
+            v1xInput.value = v1.x;
+            v1yInput.value = v1.y;
+            v2xInput.value = v2.x;
+            v2yInput.value = v2.y;
+            coeffASlider.value = a;
+            coeffBSlider.value = b;
+            coeffAValue.textContent = a.toFixed(1);
+            coeffBValue.textContent = b.toFixed(1);
+           
+            calculateResult();
+            updateEquation();
+            drawVectors();
+        }
+       
+        // Alternar cuadrícula
+        function toggleGrid() {
+            showGrid = !showGrid;
+            toggleGridBtn.innerHTML = showGrid ?
+                '<i class="fas fa-th"></i> Ocultar Cuadrícula' :
+                '<i class="fas fa-th"></i> Mostrar Cuadrícula';
+            drawVectors();
+        }
+       
+        // Inicializar la aplicación
+        init();
+    </script>
+</body>
+</html>

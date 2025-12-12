@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformaciones Lineales | Matemáticas Visuales</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #f72585;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --success-color: #4cc9f0;
+        }
+
+        body {
+            background-color: #f5f7ff;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.2;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: var(--accent-color);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            color: var(--accent-color);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            opacity: 0.9;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(247, 37, 133, 0.3);
+        }
+
+        .cta-button:hover {
+            background-color: #e11575;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(247, 37, 133, 0.4);
+        }
+
+        /* Main content */
+        section {
+            padding: 5rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title h2::after {
+            content: "";
+            position: absolute;
+            width: 70%;
+            height: 4px;
+            background-color: var(--accent-color);
+            bottom: -10px;
+            left: 15%;
+            border-radius: 2px;
+        }
+
+        .section-title p {
+            color: var(--gray-color);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* What is section */
+        .what-is-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .definition-box {
+            background-color: white;
+            border-radius: 15px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .definition-box h3 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .definition-box p {
+            margin-bottom: 1.5rem;
+        }
+
+        .highlight {
+            background-color: rgba(67, 97, 238, 0.1);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--success-color);
+            margin-top: 1.5rem;
+        }
+
+        .highlight p {
+            margin-bottom: 0;
+            font-style: italic;
+        }
+
+        /* Visualization section */
+        .visualization-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        .canvas-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        canvas {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .control-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background-color: var(--accent-color);
+        }
+
+        .matrix-input {
+            background-color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .matrix-input h3 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .matrix {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 200px;
+            margin: 0 auto 2rem;
+        }
+
+        .matrix input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        .matrix input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .example-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-top: 4px solid var(--success-color);
+        }
+
+        .example-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .example-card h4 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .example-card i {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Properties section */
+        .properties {
+            background-color: white;
+            border-radius: 15px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin-top: 2rem;
+        }
+
+        .property-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .property-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .property-item i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-top: 5px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-column h3 {
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-column a {
+            color: #adb5bd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: var(--accent-color);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #495057;
+            color: #adb5bd;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .what-is-content, .visualization-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            section {
+                padding: 3rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+            <div class="hero">
+                <h1>Transformaciones Lineales</h1>
+                <p>Descubre el mundo de las transformaciones lineales a través de visualizaciones interactivas. Aprende cómo las matrices pueden deformar, rotar y escalar espacios vectoriales de manera intuitiva.</p>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main>
+        <!-- What is section -->
+        <section id="que-es">
+            <div class="container">
+                <div class="section-title">
+                    <h2>¿Qué son las Transformaciones Lineales?</h2>
+                    <p>Una transformación lineal es una función entre dos espacios vectoriales que preserva las operaciones de suma de vectores y multiplicación por escalar.</p>
+                </div>
+                <div class="what-is-content">
+                    <div class="definition-box">
+                        <h3>Definición Formal</h3>
+                        <p>Una transformación lineal <strong>T: V → W</strong> (donde V y W son espacios vectoriales) debe cumplir dos condiciones para todos los vectores <strong>u, v ∈ V</strong> y todo escalar <strong>c</strong>:</p>
+                        <ol>
+                            <li><strong>T(u + v) = T(u) + T(v)</strong> (Preserva la suma)</li>
+                            <li><strong>T(c·u) = c·T(u)</strong> (Preserva la multiplicación por escalar)</li>
+                        </ol>
+                        <div class="highlight">
+                            <p>En términos simples, una transformación lineal es una función que "respeta" la estructura de espacio vectorial. Puede estirar, encoger, rotar o reflejar vectores, pero siempre mantiene el origen fijo y las líneas rectas como líneas rectas.</p>
+                        </div>
+                    </div>
+                    <div class="definition-box">
+                        <h3>Representación Matricial</h3>
+                        <p>Toda transformación lineal entre espacios vectoriales de dimensión finita puede representarse mediante una matriz. Para <strong>T: ℝⁿ → ℝᵐ</strong>, existe una matriz <strong>A</strong> de tamaño <strong>m×n</strong> tal que:</p>
+                        <p style="text-align: center; font-size: 1.4rem; margin: 1.5rem 0;"><strong>T(x) = A·x</strong></p>
+                        <p>Esta representación es fundamental porque nos permite calcular la transformación de cualquier vector mediante una simple multiplicación de matrices. Además, las propiedades de la transformación (como invertibilidad, rango, etc.) se reflejan en propiedades de la matriz asociada.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visualization section -->
+        <section id="visualizacion" style="background-color: #f0f2ff;">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Visualización Interactiva</h2>
+                    <p>Explora cómo diferentes matrices transforman el espacio 2D. Arrastra los puntos en el plano para ver cómo cambian bajo la transformación.</p>
+                </div>
+                <div class="visualization-container">
+                    <div class="canvas-container">
+                        <h3>Espacio Original</h3>
+                        <canvas id="originalCanvas" width="400" height="400"></canvas>
+                        <div class="controls">
+                            <button class="control-btn" id="showGrid">Mostrar/Ocultar Grilla</button>
+                            <button class="control-btn" id="resetPoints">Restablecer Puntos</button>
+                        </div>
+                    </div>
+                    <div class="canvas-container">
+                        <h3>Espacio Transformado</h3>
+                        <canvas id="transformedCanvas" width="400" height="400"></canvas>
+                        <div class="controls">
+                            <button class="control-btn active" data-matrix="identity">Identidad</button>
+                            <button class="control-btn" data-matrix="rotation">Rotación</button>
+                            <button class="control-btn" data-matrix="scaling">Escalamiento</button>
+                            <button class="control-btn" data-matrix="shear">Cizallamiento</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="matrix-input">
+                    <h3>Matriz de Transformación</h3>
+                    <p>Modifica los valores de la matriz para crear tu propia transformación:</p>
+                    <div class="matrix">
+                        <input type="number" id="a11" value="1" step="0.1">
+                        <input type="number" id="a12" value="0" step="0.1">
+                        <input type="number" id="a21" value="0" step="0.1">
+                        <input type="number" id="a22" value="1" step="0.1">
+                    </div>
+                    <p id="matrix-display">Matriz actual: [[1, 0], [0, 1]]</p>
+                    <button class="control-btn" id="applyCustom">Aplicar Transformación Personalizada</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Examples section -->
+        <section id="ejemplos">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Ejemplos Comunes</h2>
+                    <p>Las transformaciones lineales aparecen en numerosos campos de las matemáticas y la ciencia.</p>
+                </div>
+                <div class="examples">
+                    <div class="example-card">
+                        <i class="fas fa-sync-alt"></i>
+                        <h4>Rotaciones</h4>
+                        <p>Giran los vectores alrededor del origen. En 2D, una rotación de ángulo θ se representa con la matriz:</p>
+                        <p style="text-align: center; font-family: monospace; margin: 1rem 0;">[[cos θ, -sin θ], [sin θ, cos θ]]</p>
+                        <p>Las rotaciones preservan longitudes y ángulos entre vectores.</p>
+                    </div>
+                    <div class="example-card">
+                        <i class="fas fa-expand-alt"></i>
+                        <h4>Escalamientos</h4>
+                        <p>Estiran o encogen el espacio a lo largo de los ejes coordenados. Un escalamiento no uniforme tiene la forma:</p>
+                        <p style="text-align: center; font-family: monospace; margin: 1rem 0;">[[sx, 0], [0, sy]]</p>
+                        <p>Cuando sx = sy, se llama homotecia y preserva las formas (similitud).</p>
+                    </div>
+                    <div class="example-card">
+                        <i class="fas fa-wind"></i>
+                        <h4>Cizallamientos</h4>
+                        <p>Deslizan las capas del espacio paralelas a un eje. Un cizallamiento horizontal tiene la forma:</p>
+                        <p style="text-align: center; font-family: monospace; margin: 1rem 0;">[[1, k], [0, 1]]</p>
+                        <p>Los cizallamientos preservan áreas en 2D y volúmenes en dimensiones superiores.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Properties section -->
+        <section id="propiedades">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Propiedades Fundamentales</h2>
+                    <p>Las transformaciones lineales poseen características importantes que determinan su comportamiento.</p>
+                </div>
+                <div class="properties">
+                    <div class="property-list">
+                        <div class="property-item">
+                            <i class="fas fa-bullseye"></i>
+                            <div>
+                                <h4>Núcleo (Kernel)</h4>
+                                <p>Conjunto de vectores que se transforman en el vector cero. Si el núcleo solo contiene el vector cero, la transformación es inyectiva.</p>
+                            </div>
+                        </div>
+                        <div class="property-item">
+                            <i class="fas fa-arrows-alt"></i>
+                            <div>
+                                <h4>Imagen (Rango)</h4>
+                                <p>Conjunto de todos los vectores que son resultado de la transformación. La dimensión de la imagen se llama rango de la transformación.</p>
+                            </div>
+                        </div>
+                        <div class="property-item">
+                            <i class="fas fa-undo"></i>
+                            <div>
+                                <h4>Invertibilidad</h4>
+                                <p>Una transformación lineal es invertible si es biyectiva. Esto ocurre cuando su matriz asociada es cuadrada y tiene determinante no nulo.</p>
+                            </div>
+                        </div>
+                        <div class="property-item">
+                            <i class="fas fa-ruler-combined"></i>
+                            <div>
+                                <h4>Preservación de Estructura</h4>
+                                <p>Las transformaciones lineales convierten subespacios en subespacios, rectas en rectas y el origen siempre en el origen.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 3rem; text-align: center;">
+                        <p style="font-style: italic; color: var(--gray-color);">"El estudio de las transformaciones lineales es fundamental para entender el álgebra lineal y sus aplicaciones en física, ingeniería, gráficos por computadora y machine learning."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>MathVisual</h3>
+                    <p>Explorando las matemáticas a través de la visualización interactiva. Haciendo accesibles conceptos complejos mediante representaciones gráficas.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Conceptos Relacionados</h3>
+                    <ul>
+                        <li><a href="#">Espacios Vectoriales</a></li>
+                        <li><a href="#">Autovalores y Autovectores</a></li>
+                        <li><a href="#">Descomposición de Matrices</a></li>
+                        <li><a href="#">Aplicaciones en Gráficos 3D</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Recursos Adicionales</h3>
+                    <ul>
+                        <li><a href="#">Libros Recomendados</a></li>
+                        <li><a href="#">Cursos Online</a></li>
+                        <li><a href="#">Software de Visualización</a></li>
+                        <li><a href="#">Ejercicios Prácticos</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 MathVisual - Transformaciones Lineales. Todos los derechos reservados. | Diseñado para el aprendizaje interactivo de matemáticas.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Canvas setup
+        const originalCanvas = document.getElementById('originalCanvas');
+        const transformedCanvas = document.getElementById('transformedCanvas');
+        const originalCtx = originalCanvas.getContext('2d');
+        const transformedCtx = transformedCanvas.getContext('2d');
+
+        // Points that can be dragged
+        let points = [
+            {x: 100, y: 100, dragging: false},
+            {x: 200, y: 100, dragging: false},
+            {x: 100, y: 200, dragging: false},
+            {x: 200, y: 200, dragging: false},
+            {x: 150, y: 150, dragging: false} // Center point
+        ];
+
+        // Current transformation matrix
+        let transformationMatrix = [[1, 0], [0, 1]];
+        let showGrid = true;
+
+        // Draw grid on canvas
+        function drawGrid(ctx, width, height) {
+            if (!showGrid) return;
+            
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 0.5;
+            
+            // Vertical lines
+            for (let x = 0; x <= width; x += 20) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            
+            // Horizontal lines
+            for (let y = 0; y <= height; y += 20) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            
+            // Axes
+            ctx.strokeStyle = '#4361ee';
+            ctx.lineWidth = 2;
+            
+            // X axis
+            ctx.beginPath();
+            ctx.moveTo(0, height/2);
+            ctx.lineTo(width, height/2);
+            ctx.stroke();
+            
+            // Y axis
+            ctx.beginPath();
+            ctx.moveTo(width/2, 0);
+            ctx.lineTo(width/2, height);
+            ctx.stroke();
+        }
+
+        // Draw points and connections on canvas
+        function drawPoints(ctx, points, transformed = false) {
+            // Clear canvas
+            ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+            
+            // Draw grid
+            drawGrid(ctx, ctx.canvas.width, ctx.canvas.height);
+            
+            // Draw connecting lines
+            ctx.strokeStyle = transformed ? '#f72585' : '#3a0ca3';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            ctx.lineTo(points[1].x, points[1].y);
+            ctx.lineTo(points[3].x, points[3].y);
+            ctx.lineTo(points[2].x, points[2].y);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Draw diagonal lines
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            ctx.lineTo(points[3].x, points[3].y);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(points[1].x, points[1].y);
+            ctx.lineTo(points[2].x, points[2].y);
+            ctx.stroke();
+            
+            // Draw points
+            points.forEach(point => {
+                ctx.fillStyle = transformed ? '#f72585' : '#3a0ca3';
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Highlight center point
+                if (point === points[4]) {
+                    ctx.fillStyle = transformed ? '#4cc9f0' : '#4cc9f0';
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+
+        // Transform points using current matrix
+        function transformPoints(points) {
+            const centerX = 200;
+            const centerY = 200;
+            
+            return points.map(point => {
+                // Translate to origin
+                const x = point.x - centerX;
+                const y = point.y - centerY;
+                
+                // Apply transformation
+                const newX = transformationMatrix[0][0] * x + transformationMatrix[0][1] * y;
+                const newY = transformationMatrix[1][0] * x + transformationMatrix[1][1] * y;
+                
+                // Translate back
+                return {
+                    x: newX + centerX,
+                    y: newY + centerY,
+                    dragging: false
+                };
+            });
+        }
+
+        // Mouse events for dragging points
+        let activePoint = null;
+
+        originalCanvas.addEventListener('mousedown', (e) => {
+            const rect = originalCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            for (let i = 0; i < points.length; i++) {
+                const point = points[i];
+                const distance = Math.sqrt((point.x - x) ** 2 + (point.y - y) ** 2);
+                
+                if (distance <= 10) {
+                    activePoint = i;
+                    points[i].dragging = true;
+                    break;
+                }
+            }
+        });
+
+        originalCanvas.addEventListener('mousemove', (e) => {
+            if (activePoint !== null) {
+                const rect = originalCanvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                points[activePoint].x = x;
+                points[activePoint].y = y;
+                
+                // Update displays
+                updateDisplays();
+            }
+        });
+
+        originalCanvas.addEventListener('mouseup', () => {
+            if (activePoint !== null) {
+                points[activePoint].dragging = false;
+                activePoint = null;
+            }
+        });
+
+        originalCanvas.addEventListener('mouseleave', () => {
+            if (activePoint !== null) {
+                points[activePoint].dragging = false;
+                activePoint = null;
+            }
+        });
+
+        // Update both canvases
+        function updateDisplays() {
+            drawPoints(originalCtx, points);
+            const transformedPoints = transformPoints(points);
+            drawPoints(transformedCtx, transformedPoints, true);
+            
+            // Update matrix display
+            document.getElementById('matrix-display').textContent = 
+                `Matriz actual: [[${transformationMatrix[0][0].toFixed(2)}, ${transformationMatrix[0][1].toFixed(2)}], [${transformationMatrix[1][0].toFixed(2)}, ${transformationMatrix[1][1].toFixed(2)}]]`;
+        }
+
+        // Transformation buttons
+        document.querySelectorAll('.control-btn[data-matrix]').forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                document.querySelectorAll('.control-btn[data-matrix]').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Add active class to clicked button
+                button.classList.add('active');
+                
+                // Apply the selected transformation
+                const matrixType = button.getAttribute('data-matrix');
+                
+                switch(matrixType) {
+                    case 'identity':
+                        transformationMatrix = [[1, 0], [0, 1]];
+                        break;
+                    case 'rotation':
+                        const angle = Math.PI / 6; // 30 degrees
+                        transformationMatrix = [
+                            [Math.cos(angle), -Math.sin(angle)],
+                            [Math.sin(angle), Math.cos(angle)]
+                        ];
+                        break;
+                    case 'scaling':
+                        transformationMatrix = [[1.5, 0], [0, 0.7]];
+                        break;
+                    case 'shear':
+                        transformationMatrix = [[1, 0.8], [0, 1]];
+                        break;
+                }
+                
+                // Update matrix inputs
+                document.getElementById('a11').value = transformationMatrix[0][0];
+                document.getElementById('a12').value = transformationMatrix[0][1];
+                document.getElementById('a21').value = transformationMatrix[1][0];
+                document.getElementById('a22').value = transformationMatrix[1][1];
+                
+                updateDisplays();
+            });
+        });
+
+        // Custom matrix input
+        document.getElementById('applyCustom').addEventListener('click', () => {
+            transformationMatrix = [
+                [parseFloat(document.getElementById('a11').value) || 0, 
+                 parseFloat(document.getElementById('a12').value) || 0],
+                [parseFloat(document.getElementById('a21').value) || 0, 
+                 parseFloat(document.getElementById('a22').value) || 0]
+            ];
+            
+            // Update active button
+            document.querySelectorAll('.control-btn[data-matrix]').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            updateDisplays();
+        });
+
+        // Show/hide grid
+        document.getElementById('showGrid').addEventListener('click', () => {
+            showGrid = !showGrid;
+            updateDisplays();
+        });
+
+        // Reset points
+        document.getElementById('resetPoints').addEventListener('click', () => {
+            points = [
+                {x: 100, y: 100, dragging: false},
+                {x: 200, y: 100, dragging: false},
+                {x: 100, y: 200, dragging: false},
+                {x: 200, y: 200, dragging: false},
+                {x: 150, y: 150, dragging: false}
+            ];
+            updateDisplays();
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Initialize
+        updateDisplays();
+    </script>
+</body>
+</html>

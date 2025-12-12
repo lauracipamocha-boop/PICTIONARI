@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sumas de Riemann - Interpretación de la Integral</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #166088;
+            --accent-color: #17a398;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, #4a6fa5, #17a398);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: var(--gradient);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .explanation {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .visualization {
+            flex: 2;
+            min-width: 300px;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eee;
+        }
+        
+        h3 {
+            color: var(--secondary-color);
+            margin: 1.5rem 0 0.8rem 0;
+        }
+        
+        p {
+            margin-bottom: 1rem;
+        }
+        
+        .formula {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--accent-color);
+            padding: 1rem;
+            margin: 1.5rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background-color: #f0f5ff;
+            border-radius: 8px;
+        }
+        
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+        
+        .value-display {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-weight: bold;
+            min-width: 3rem;
+            text-align: center;
+        }
+        
+        .select-container {
+            position: relative;
+        }
+        
+        select {
+            width: 100%;
+            padding: 0.7rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+            font-size: 1rem;
+            color: var(--dark-color);
+            appearance: none;
+            cursor: pointer;
+        }
+        
+        .select-container i {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+            pointer-events: none;
+        }
+        
+        .canvas-container {
+            width: 100%;
+            height: 400px;
+            margin-top: 1rem;
+            position: relative;
+        }
+        
+        #riemannChart {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .results {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .result-box {
+            flex: 1;
+            min-width: 150px;
+            background-color: #e9f7ef;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            border: 2px solid #b8e0cc;
+        }
+        
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 0.5rem 0;
+        }
+        
+        .result-label {
+            font-size: 0.9rem;
+            color: #555;
+        }
+        
+        .examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .example {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .example:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .example-title {
+            color: var(--secondary-color);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .info-box {
+            background-color: #e7f3ff;
+            border-radius: 8px;
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .canvas-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-chart-area"></i> Sumas de Riemann</h1>
+            <p class="subtitle">Interpretación geométrica de la integral definida como el área bajo una curva</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="main-content">
+            <section class="explanation card">
+                <h2>¿Qué son las Sumas de Riemann?</h2>
+                <p>Las sumas de Riemann son un método para aproximar el área bajo una curva, lo que más tarde se formaliza como la integral definida. El matemático alemán Bernhard Riemann (1826-1866) desarrolló este concepto.</p>
+                
+                <div class="info-box">
+                    <p><strong>Concepto clave:</strong> Dividimos el área bajo una curva en rectángulos y sumamos sus áreas para aproximar el área total.</p>
+                </div>
+                
+                <h3>Tipos de aproximación</h3>
+                <ul style="padding-left: 1.5rem; margin-bottom: 1.5rem;">
+                    <li><strong>Suma por la izquierda:</strong> Usa el valor de la función en el extremo izquierdo de cada subintervalo.</li>
+                    <li><strong>Suma por la derecha:</strong> Usa el valor de la función en el extremo derecho de cada subintervalo.</li>
+                    <li><strong>Suma por el punto medio:</strong> Usa el valor de la función en el punto medio de cada subintervalo.</li>
+                    <li><strong>Suma trapezoidal:</strong> Aproxima el área usando trapecios en lugar de rectángulos.</li>
+                </ul>
+                
+                <div class="formula">
+                    ∫<sub>a</sub><sup>b</sup> f(x) dx ≈ Σ<sub>i=1</sub><sup>n</sup> f(x<sub>i</sub>*) · Δx
+                </div>
+                
+                <p>Donde Δx = (b - a)/n es el ancho de cada subintervalo y x<sub>i</sub>* es un punto en el i-ésimo subintervalo.</p>
+                
+                <h3>Límite de las sumas de Riemann</h3>
+                <p>Cuando el número de subintervalos (n) tiende a infinito, la suma de Riemann converge al valor exacto de la integral definida:</p>
+                
+                <div class="formula">
+                    ∫<sub>a</sub><sup>b</sup> f(x) dx = lim<sub>n→∞</sub> Σ<sub>i=1</sub><sup>n</sup> f(x<sub>i</sub>*) · Δx
+                </div>
+            </section>
+            
+            <section class="visualization card">
+                <h2>Visualización Interactiva</h2>
+                <p>Utiliza los controles para explorar cómo las sumas de Riemann aproximan el área bajo la curva. Cambia la función, el número de rectángulos y el método de aproximación.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="functionSelect">Función f(x)</label>
+                        <div class="select-container">
+                            <select id="functionSelect">
+                                <option value="quadratic">x² - 2x + 3</option>
+                                <option value="sin">sen(x)</option>
+                                <option value="cos">cos(x)</option>
+                                <option value="cubic">x³ - 3x + 2</option>
+                                <option value="sqrt">√(x+3)</option>
+                            </select>
+                            <i class="fas fa-caret-down"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="methodSelect">Método de aproximación</label>
+                        <div class="select-container">
+                            <select id="methodSelect">
+                                <option value="left">Suma por la izquierda</option>
+                                <option value="right">Suma por la derecha</option>
+                                <option value="midpoint" selected>Suma por el punto medio</option>
+                                <option value="trapezoidal">Suma trapezoidal</option>
+                            </select>
+                            <i class="fas fa-caret-down"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="intervalRange">Número de subintervalos: <span id="intervalValue" class="value-display">10</span></label>
+                        <input type="range" id="intervalRange" min="1" max="50" value="10">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="rangeA">Límite inferior a: <span id="aValue" class="value-display">0</span></label>
+                        <input type="range" id="rangeA" min="-5" max="4" value="0" step="0.5">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="rangeB">Límite superior b: <span id="bValue" class="value-display">5</span></label>
+                        <input type="range" id="rangeB" min="1" max="10" value="5" step="0.5">
+                    </div>
+                </div>
+                
+                <div class="canvas-container">
+                    <canvas id="riemannChart"></canvas>
+                </div>
+                
+                <div class="results">
+                    <div class="result-box">
+                        <div class="result-label">Aproximación del área</div>
+                        <div id="approximation" class="result-value">16.67</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Valor exacto (integral)</div>
+                        <div id="exactValue" class="result-value">18.33</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Diferencia</div>
+                        <div id="difference" class="result-value">1.66</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Error porcentual</div>
+                        <div id="error" class="result-value">9.1%</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <section class="card">
+            <h2>Ejemplos de funciones para explorar</h2>
+            <p>Haz clic en cualquiera de estos ejemplos para visualizar cómo se aproxima el área bajo diferentes curvas:</p>
+            
+            <div class="examples">
+                <div class="example" data-function="quadratic" data-a="0" data-b="5" data-method="midpoint" data-intervals="10">
+                    <div class="example-title"><i class="fas fa-chart-line"></i> Función cuadrática</div>
+                    <p>f(x) = x² - 2x + 3</p>
+                    <p><small>Intervalo: [0, 5]</small></p>
+                </div>
+                
+                <div class="example" data-function="sin" data-a="0" data-b="6.28" data-method="midpoint" data-intervals="20">
+                    <div class="example-title"><i class="fas fa-wave-square"></i> Función seno</div>
+                    <p>f(x) = sen(x)</p>
+                    <p><small>Intervalo: [0, 2π]</small></p>
+                </div>
+                
+                <div class="example" data-function="cos" data-a="0" data-b="6.28" data-method="right" data-intervals="15">
+                    <div class="example-title"><i class="fas fa-wave-square"></i> Función coseno</div>
+                    <p>f(x) = cos(x)</p>
+                    <p><small>Intervalo: [0, 2π]</small></p>
+                </div>
+                
+                <div class="example" data-function="cubic" data-a="-2" data-b="3" data-method="trapezoidal" data-intervals="12">
+                    <div class="example-title"><i class="fas fa-project-diagram"></i> Función cúbica</div>
+                    <p>f(x) = x³ - 3x + 2</p>
+                    <p><small>Intervalo: [-2, 3]</small></p>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p><i class="fas fa-calculator"></i> Sumas de Riemann - Interpretación de la Integral</p>
+            <p>Herramienta educativa para visualizar el concepto de integral definida como límite de sumas</p>
+            <p style="margin-top: 1rem; opacity: 0.8;">© 2023 - Para fines educativos</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Variables globales
+        let chart;
+        let currentFunction = 'quadratic';
+        let currentMethod = 'midpoint';
+        let n = 10;
+        let a = 0;
+        let b = 5;
+        
+        // Definición de funciones
+        const functions = {
+            quadratic: {
+                name: "x² - 2x + 3",
+                func: (x) => x*x - 2*x + 3,
+                integral: (x) => (x*x*x)/3 - x*x + 3*x,
+                color: 'rgba(74, 111, 165, 0.8)'
+            },
+            sin: {
+                name: "sen(x)",
+                func: (x) => Math.sin(x),
+                integral: (x) => -Math.cos(x),
+                color: 'rgba(23, 163, 152, 0.8)'
+            },
+            cos: {
+                name: "cos(x)",
+                func: (x) => Math.cos(x),
+                integral: (x) => Math.sin(x),
+                color: 'rgba(255, 99, 132, 0.8)'
+            },
+            cubic: {
+                name: "x³ - 3x + 2",
+                func: (x) => x*x*x - 3*x + 2,
+                integral: (x) => (x*x*x*x)/4 - (3*x*x)/2 + 2*x,
+                color: 'rgba(255, 159, 64, 0.8)'
+            },
+            sqrt: {
+                name: "√(x+3)",
+                func: (x) => Math.sqrt(x + 3),
+                integral: (x) => (2/3) * Math.pow(x+3, 3/2),
+                color: 'rgba(153, 102, 255, 0.8)'
+            }
+        };
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeControls();
+            createChart();
+            updateChart();
+        });
+        
+        // Configurar los controles interactivos
+        function initializeControls() {
+            // Control de función
+            document.getElementById('functionSelect').addEventListener('change', function() {
+                currentFunction = this.value;
+                updateChart();
+            });
+            
+            // Control de método
+            document.getElementById('methodSelect').addEventListener('change', function() {
+                currentMethod = this.value;
+                updateChart();
+            });
+            
+            // Control de intervalos
+            const intervalRange = document.getElementById('intervalRange');
+            const intervalValue = document.getElementById('intervalValue');
+            
+            intervalRange.addEventListener('input', function() {
+                n = parseInt(this.value);
+                intervalValue.textContent = n;
+                updateChart();
+            });
+            
+            // Control de límite inferior
+            const rangeA = document.getElementById('rangeA');
+            const aValue = document.getElementById('aValue');
+            
+            rangeA.addEventListener('input', function() {
+                a = parseFloat(this.value);
+                aValue.textContent = a;
+                
+                // Asegurarse de que a < b
+                if (a >= b) {
+                    b = a + 0.5;
+                    document.getElementById('rangeB').value = b;
+                    bValue.textContent = b;
+                }
+                
+                updateChart();
+            });
+            
+            // Control de límite superior
+            const rangeB = document.getElementById('rangeB');
+            const bValue = document.getElementById('bValue');
+            
+            rangeB.addEventListener('input', function() {
+                b = parseFloat(this.value);
+                bValue.textContent = b;
+                
+                // Asegurarse de que a < b
+                if (b <= a) {
+                    a = b - 0.5;
+                    document.getElementById('rangeA').value = a;
+                    aValue.textContent = a;
+                }
+                
+                updateChart();
+            });
+            
+            // Ejemplos precargados
+            document.querySelectorAll('.example').forEach(example => {
+                example.addEventListener('click', function() {
+                    const func = this.getAttribute('data-function');
+                    const aVal = parseFloat(this.getAttribute('data-a'));
+                    const bVal = parseFloat(this.getAttribute('data-b'));
+                    const method = this.getAttribute('data-method');
+                    const intervals = parseInt(this.getAttribute('data-intervals'));
+                    
+                    // Actualizar controles
+                    document.getElementById('functionSelect').value = func;
+                    document.getElementById('methodSelect').value = method;
+                    document.getElementById('intervalRange').value = intervals;
+                    document.getElementById('rangeA').value = aVal;
+                    document.getElementById('rangeB').value = bVal;
+                    
+                    // Actualizar valores mostrados
+                    document.getElementById('intervalValue').textContent = intervals;
+                    document.getElementById('aValue').textContent = aVal;
+                    document.getElementById('bValue').textContent = bVal;
+                    
+                    // Actualizar variables globales
+                    currentFunction = func;
+                    currentMethod = method;
+                    n = intervals;
+                    a = aVal;
+                    b = bVal;
+                    
+                    updateChart();
+                });
+            });
+        }
+        
+        // Crear gráfico inicial
+        function createChart() {
+            const ctx = document.getElementById('riemannChart').getContext('2d');
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Función f(x)',
+                            data: [],
+                            borderColor: functions[currentFunction].color,
+                            backgroundColor: functions[currentFunction].color.replace('0.8', '0.1'),
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Aproximación de Riemann',
+                            data: [],
+                            borderColor: '#FF9800',
+                            backgroundColor: 'rgba(255, 152, 0, 0.3)',
+                            borderWidth: 1,
+                            fill: true,
+                            tension: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'x'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'f(x)'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Actualizar gráfico con los parámetros actuales
+        function updateChart() {
+            const func = functions[currentFunction];
+            const dx = (b - a) / n;
+            
+            // Generar puntos para la función
+            const functionPoints = [];
+            const riemannPoints = [];
+            
+            // Puntos para la función continua
+            const step = (b - a) / 200;
+            for (let x = a; x <= b; x += step) {
+                functionPoints.push({x: x, y: func.func(x)});
+            }
+            
+            // Puntos para la aproximación de Riemann
+            let riemannSum = 0;
+            
+            // Puntos iniciales
+            riemannPoints.push({x: a, y: 0});
+            
+            for (let i = 0; i < n; i++) {
+                const xLeft = a + i * dx;
+                const xRight = a + (i + 1) * dx;
+                let height = 0;
+                let samplePoint = 0;
+                
+                // Determinar la altura según el método seleccionado
+                switch(currentMethod) {
+                    case 'left':
+                        samplePoint = xLeft;
+                        break;
+                    case 'right':
+                        samplePoint = xRight;
+                        break;
+                    case 'midpoint':
+                        samplePoint = (xLeft + xRight) / 2;
+                        break;
+                    case 'trapezoidal':
+                        // Para trapezoidal, manejaremos de forma especial
+                        break;
+                }
+                
+                if (currentMethod === 'trapezoidal') {
+                    // Método trapezoidal
+                    const yLeft = func.func(xLeft);
+                    const yRight = func.func(xRight);
+                    
+                    // Añadir puntos para el trapecio
+                    riemannPoints.push({x: xLeft, y: yLeft});
+                    riemannPoints.push({x: xRight, y: yRight});
+                    riemannPoints.push({x: xRight, y: 0});
+                    
+                    // Calcular área del trapecio
+                    riemannSum += (yLeft + yRight) * dx / 2;
+                } else {
+                    // Métodos de rectángulo (izquierda, derecha, punto medio)
+                    height = func.func(samplePoint);
+                    
+                    // Añadir puntos para el rectángulo
+                    riemannPoints.push({x: xLeft, y: height});
+                    riemannPoints.push({x: xRight, y: height});
+                    riemannPoints.push({x: xRight, y: 0});
+                    
+                    // Calcular área del rectángulo
+                    riemannSum += height * dx;
+                }
+                
+                // Volver al eje x para el siguiente rectángulo
+                if (i < n - 1 && currentMethod !== 'trapezoidal') {
+                    riemannPoints.push({x: xRight, y: 0});
+                }
+            }
+            
+            // Cerrar el polígono
+            riemannPoints.push({x: a, y: 0});
+            
+            // Actualizar datos del gráfico
+            chart.data.labels = functionPoints.map(p => p.x.toFixed(2));
+            chart.data.datasets[0].data = functionPoints.map(p => p.y);
+            chart.data.datasets[0].borderColor = func.color;
+            chart.data.datasets[0].backgroundColor = func.color.replace('0.8', '0.1');
+            
+            chart.data.datasets[1].data = riemannPoints.map(p => p.y);
+            chart.data.datasets[1].label = `Aproximación de Riemann (${currentMethod})`;
+            
+            // Calcular valores exactos
+            const exactArea = func.integral(b) - func.integral(a);
+            const error = Math.abs(exactArea - riemannSum);
+            const errorPercent = exactArea !== 0 ? (error / Math.abs(exactArea)) * 100 : 0;
+            
+            // Actualizar resultados
+            document.getElementById('approximation').textContent = riemannSum.toFixed(3);
+            document.getElementById('exactValue').textContent = exactArea.toFixed(3);
+            document.getElementById('difference').textContent = error.toFixed(3);
+            document.getElementById('error').textContent = errorPercent.toFixed(1) + '%';
+            
+            // Actualizar gráfico
+            chart.update();
+        }
+    </script>
+</body>
+</html>

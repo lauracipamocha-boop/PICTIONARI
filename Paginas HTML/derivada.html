@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interpretación Geométrica de la Derivada</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7ff;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 4px 12px var(--shadow);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            margin-bottom: 2rem;
+            background-image: url(../Recursos/imagenes/interpretacion\ derivada.png);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--accent);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+        }
+        
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--accent), white);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background-color: var(--accent);
+            color: var(--dark);
+            padding: 12px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 201, 240, 0.4);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(76, 201, 240, 0.6);
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--secondary);
+            font-size: 2.2rem;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+        
+        .content-section {
+            padding: 3rem 0;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px var(--shadow);
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h3 i {
+            color: var(--accent);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .visualization-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px var(--shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin: 2rem 0;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            background-color: #f8f9ff;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+        
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        
+        .value-display {
+            display: inline-block;
+            background-color: var(--light);
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-left: 10px;
+        }
+        
+        .function-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .func-btn {
+            padding: 8px 16px;
+            background-color: #e9ecef;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .func-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .definition {
+            background: linear-gradient(to right, #f8f9ff, #eef2ff);
+            border-left: 5px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 0 10px 10px 0;
+            margin: 2rem 0;
+        }
+        
+        .definition h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .step-number {
+            background-color: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 3rem 0;
+            margin-top: 3rem;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .social-icons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .social-icons a:hover {
+            background-color: var(--accent);
+            transform: translateY(-3px);
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-calculator"></i>
+                    <span>Derivadas Visuales</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#concepto">Concepto</a></li>
+                        <li><a href="#interpretacion">Interpretación</a></li>
+                        <li><a href="#visualizacion">Visualización</a></li>
+                        <li><a href="#aplicaciones">Aplicaciones</a></li>
+                    </ul>
+                </nav>
+            </div>
+            
+            <div class="hero">
+                <h1>Interpretación Geométrica de la Derivada</h1>
+                <p>Descubre cómo la derivada representa la pendiente de la recta tangente a una curva en un punto y su significado en el análisis de funciones.</p>
+                <a href="#visualizacion" class="cta-button">Explorar Visualización <i class="fas fa-arrow-down"></i></a>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <section id="concepto" class="content-section">
+            <h2 class="section-title">Concepto Fundamental</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-bullseye"></i> ¿Qué es una derivada?</h3>
+                    <p>La derivada de una función en un punto representa la tasa de cambio instantánea de la función en ese punto. Matemáticamente, se define como el límite de la razón de cambio cuando el intervalo tiende a cero.</p>
+                    <div class="definition">
+                        <h4>Definición formal:</h4>
+                        <p>Si \(f\) es una función, su derivada en el punto \(x=a\) se define como:</p>
+                        <p>\[ f'(a) = \lim_{h \to 0} \frac{f(a+h) - f(a)}{h} \]</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-ruler-combined"></i> Pendiente de una recta</h3>
+                    <p>La pendiente de una recta es la tangente del ángulo que forma con el eje horizontal. Para una recta que pasa por los puntos \((x_1, y_1)\) y \((x_2, y_2)\), la pendiente \(m\) se calcula como:</p>
+                    <p>\[ m = \frac{y_2 - y_1}{x_2 - x_1} \]</p>
+                    <p>Esta fórmula representa la razón de cambio promedio entre los dos puntos.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="interpretacion" class="content-section">
+            <h2 class="section-title">Interpretación Geométrica</h2>
+            <div class="card">
+                <h3><i class="fas fa-draw-polygon"></i> La derivada como pendiente de la recta tangente</h3>
+                <p>La interpretación geométrica más importante de la derivada es que representa la pendiente de la recta tangente a la gráfica de la función en un punto específico.</p>
+                
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div>
+                        <h4>Recta secante</h4>
+                        <p>Considera dos puntos en la curva: \(P(a, f(a))\) y \(Q(a+h, f(a+h))\). La recta que pasa por estos puntos se llama recta secante. Su pendiente es la razón de cambio promedio de la función en el intervalo \([a, a+h]\).</p>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div>
+                        <h4>Límite cuando h tiende a cero</h4>
+                        <p>Al hacer que \(h\) se acerque a cero, el punto \(Q\) se acerca al punto \(P\). La recta secante se aproxima a la recta tangente en el punto \(P\).</p>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div>
+                        <h4>Recta tangente</h4>
+                        <p>La recta tangente es la que toca a la curva en un solo punto \(P\). La pendiente de esta recta es precisamente el valor de la derivada \(f'(a)\).</p>
+                    </div>
+                </div>
+                
+                <div class="definition">
+                    <h4>Ecuación de la recta tangente:</h4>
+                    <p>Una vez calculada la derivada \(f'(a)\), la ecuación de la recta tangente a la curva en el punto \((a, f(a))\) es:</p>
+                    <p>\[ y = f(a) + f'(a)(x - a) \]</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="visualizacion" class="content-section">
+            <h2 class="section-title">Visualización Interactiva</h2>
+            
+            <div class="visualization-container">
+                <p>Utiliza los controles para explorar cómo la derivada representa la pendiente de la recta tangente. Cambia la función, mueve el punto de tangencia y observa cómo varía la pendiente.</p>
+                
+                <div class="function-selector">
+                    <p><strong>Selecciona una función:</strong></p>
+                    <button class="func-btn active" data-func="quadratic">f(x) = x²</button>
+                    <button class="func-btn" data-func="cubic">f(x) = x³ - 2x</button>
+                    <button class="func-btn" data-func="sin">f(x) = sen(x)</button>
+                    <button class="func-btn" data-func="cos">f(x) = cos(x)</button>
+                </div>
+                
+                <div class="canvas-container">
+                    <canvas id="derivativeChart"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="pointX">Posición del punto (x): <span id="pointXValue" class="value-display">1.5</span></label>
+                        <input type="range" id="pointX" min="-3" max="3" step="0.1" value="1.5">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="hValue">Valor de h: <span id="hValueDisplay" class="value-display">1.0</span></label>
+                        <input type="range" id="hValue" min="0.1" max="2" step="0.1" value="1.0">
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-info-circle"></i> Información actual</h3>
+                    <p>Punto de tangencia: <span id="currentPoint">(1.5, 2.25)</span></p>
+                    <p>Pendiente de la recta tangente (derivada): <span id="slopeValue">3.00</span></p>
+                    <p>Ecuación de la recta tangente: <span id="tangentEquation">y = 2.25 + 3.00(x - 1.5)</span></p>
+                    <p>Pendiente de la recta secante: <span id="secantSlope">3.50</span></p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="aplicaciones" class="content-section">
+            <h2 class="section-title">Aplicaciones</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-chart-line"></i> Análisis de funciones</h3>
+                    <p>La derivada permite determinar los intervalos donde una función es creciente (derivada positiva) o decreciente (derivada negativa), así como encontrar puntos críticos (máximos y mínimos).</p>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-tachometer-alt"></i> Velocidad instantánea</h3>
+                    <p>En física, si la posición de un objeto en función del tiempo es \(s(t)\), entonces la derivada \(s'(t)\) representa la velocidad instantánea del objeto en el tiempo \(t\).</p>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-industry"></i> Optimización</h3>
+                    <p>En ingeniería y economía, las derivadas se utilizan para optimizar procesos, minimizar costos o maximizar ganancias encontrando los valores que hacen cero la derivada (puntos críticos).</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">
+                    <i class="fas fa-calculator"></i>
+                    <span>Derivadas Visuales</span>
+                </div>
+                <p>Explora las maravillas del cálculo diferencial de forma visual e interactiva.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+                <p>&copy; 2023 Interpretación Geométrica de la Derivada. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Configuración inicial del gráfico
+        let currentFunction = 'quadratic';
+        let pointX = 1.5;
+        let h = 1.0;
+        let chart;
+        
+        // Definición de funciones
+        const functions = {
+            quadratic: {
+                func: x => x * x,
+                derivative: x => 2 * x,
+                name: 'f(x) = x²',
+                color: '#4361ee'
+            },
+            cubic: {
+                func: x => x * x * x - 2 * x,
+                derivative: x => 3 * x * x - 2,
+                name: 'f(x) = x³ - 2x',
+                color: '#3a0ca3'
+            },
+            sin: {
+                func: x => Math.sin(x),
+                derivative: x => Math.cos(x),
+                name: 'f(x) = sen(x)',
+                color: '#4cc9f0'
+            },
+            cos: {
+                func: x => Math.cos(x),
+                derivative: x => -Math.sin(x),
+                name: 'f(x) = cos(x)',
+                color: '#7209b7'
+            }
+        };
+        
+        // Inicializar gráfico
+        function initChart() {
+            const ctx = document.getElementById('derivativeChart').getContext('2d');
+            
+            // Datos iniciales
+            const data = generateData();
+            
+            chart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Función',
+                            data: data.functionData,
+                            backgroundColor: functions[currentFunction].color,
+                            borderColor: functions[currentFunction].color,
+                            pointRadius: 0,
+                            borderWidth: 3,
+                            fill: false,
+                            showLine: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Recta tangente',
+                            data: data.tangentData,
+                            backgroundColor: '#f72585',
+                            borderColor: '#f72585',
+                            pointRadius: 0,
+                            borderWidth: 3,
+                            fill: false,
+                            showLine: true
+                        },
+                        {
+                            label: 'Recta secante',
+                            data: data.secantData,
+                            backgroundColor: '#ff9e00',
+                            borderColor: '#ff9e00',
+                            pointRadius: 0,
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            showLine: true
+                        },
+                        {
+                            label: 'Punto de tangencia',
+                            data: [{x: pointX, y: functions[currentFunction].func(pointX)}],
+                            backgroundColor: '#f72585',
+                            borderColor: '#ffffff',
+                            pointRadius: 8,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Punto Q (secante)',
+                            data: [{x: pointX + h, y: functions[currentFunction].func(pointX + h)}],
+                            backgroundColor: '#ff9e00',
+                            borderColor: '#ffffff',
+                            pointRadius: 8,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            min: -3,
+                            max: 3,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            },
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        y: {
+                            min: -3,
+                            max: 3,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            },
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14
+                                },
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: (${context.parsed.x.toFixed(2)}, ${context.parsed.y.toFixed(2)})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            updateInfo();
+        }
+        
+        // Generar datos para el gráfico
+        function generateData() {
+            const func = functions[currentFunction].func;
+            const derivative = functions[currentFunction].derivative;
+            
+            // Datos de la función principal
+            const functionData = [];
+            for (let x = -3; x <= 3; x += 0.1) {
+                functionData.push({x: x, y: func(x)});
+            }
+            
+            // Datos de la recta tangente
+            const tangentData = [];
+            const y0 = func(pointX);
+            const m = derivative(pointX);
+            
+            for (let x = pointX - 1.5; x <= pointX + 1.5; x += 0.1) {
+                tangentData.push({x: x, y: y0 + m * (x - pointX)});
+            }
+            
+            // Datos de la recta secante
+            const secantData = [];
+            const y1 = func(pointX + h);
+            const secantSlope = (y1 - y0) / h;
+            
+            for (let x = pointX - 1.5; x <= pointX + h + 0.5; x += 0.1) {
+                secantData.push({x: x, y: y0 + secantSlope * (x - pointX)});
+            }
+            
+            return {
+                functionData,
+                tangentData,
+                secantData
+            };
+        }
+        
+        // Actualizar gráfico
+        function updateChart() {
+            const data = generateData();
+            
+            chart.data.datasets[0].data = data.functionData;
+            chart.data.datasets[0].borderColor = functions[currentFunction].color;
+            chart.data.datasets[0].backgroundColor = functions[currentFunction].color;
+            
+            chart.data.datasets[1].data = data.tangentData;
+            chart.data.datasets[2].data = data.secantData;
+            
+            chart.data.datasets[3].data = [{x: pointX, y: functions[currentFunction].func(pointX)}];
+            chart.data.datasets[4].data = [{x: pointX + h, y: functions[currentFunction].func(pointX + h)}];
+            
+            chart.update();
+            updateInfo();
+        }
+        
+        // Actualizar información textual
+        function updateInfo() {
+            const func = functions[currentFunction].func;
+            const derivative = functions[currentFunction].derivative;
+            
+            const y0 = func(pointX);
+            const m = derivative(pointX);
+            const y1 = func(pointX + h);
+            const secantSlope = (y1 - y0) / h;
+            
+            document.getElementById('currentPoint').textContent = `(${pointX.toFixed(2)}, ${y0.toFixed(2)})`;
+            document.getElementById('slopeValue').textContent = m.toFixed(2);
+            document.getElementById('secantSlope').textContent = secantSlope.toFixed(2);
+            document.getElementById('tangentEquation').textContent = `y = ${y0.toFixed(2)} + ${m.toFixed(2)}(x - ${pointX.toFixed(2)})`;
+        }
+        
+        // Configurar eventos
+        function setupEventListeners() {
+            // Selector de función
+            document.querySelectorAll('.func-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.func-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFunction = this.getAttribute('data-func');
+                    updateChart();
+                });
+            });
+            
+            // Control deslizante para posición del punto
+            const pointXSlider = document.getElementById('pointX');
+            const pointXValue = document.getElementById('pointXValue');
+            
+            pointXSlider.addEventListener('input', function() {
+                pointX = parseFloat(this.value);
+                pointXValue.textContent = pointX.toFixed(2);
+                updateChart();
+            });
+            
+            // Control deslizante para valor de h
+            const hSlider = document.getElementById('hValue');
+            const hValueDisplay = document.getElementById('hValueDisplay');
+            
+            hSlider.addEventListener('input', function() {
+                h = parseFloat(this.value);
+                hValueDisplay.textContent = h.toFixed(2);
+                updateChart();
+            });
+            
+            // Navegación suave para enlaces internos
+            document.querySelectorAll('nav a').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        }
+        
+        // Inicializar la aplicación cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            initChart();
+            setupEventListeners();
+            
+            // Mostrar valores iniciales
+            document.getElementById('pointXValue').textContent = pointX.toFixed(2);
+            document.getElementById('hValueDisplay').textContent = h.toFixed(2);
+        });
+    </script>
+</body>
+</html>
